@@ -1,6 +1,7 @@
 using E_Commerce._ِApplication;
 using E_Commerce.API.Extentions;
 using E_Commerce.Infrastructure;
+using E_Commerce.Application;
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.

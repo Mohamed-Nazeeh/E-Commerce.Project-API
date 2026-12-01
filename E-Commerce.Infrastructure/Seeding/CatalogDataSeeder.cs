@@ -26,9 +26,9 @@ namespace E_Commerce.Infrastructure.Seeding
                     await dbContext.Database.MigrateAsync(ct);
 
                 var seedroot = Path.Combine(AppContext.BaseDirectory, "DataSeed");
-                await SeedIfEmptyAsync<ProductBrand>(seedroot, "brands.jeson", ct);
-                await SeedIfEmptyAsync<ProductType>(seedroot, "types.jeson", ct);
-                await SeedIfEmptyAsync<Product>(seedroot, "products.jeson", ct);
+                await SeedIfEmptyAsync<ProductBrand>(seedroot, "brands.json", ct);
+                await SeedIfEmptyAsync<ProductType>(seedroot, "types.json", ct);
+                await SeedIfEmptyAsync<Product>(seedroot, "products.json", ct);
 
                 await dbContext.SaveChangesAsync(ct);
             }

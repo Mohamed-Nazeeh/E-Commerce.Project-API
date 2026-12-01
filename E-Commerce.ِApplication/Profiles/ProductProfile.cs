@@ -13,13 +13,10 @@ namespace E_Commerce.Application.Profiles
     {
         public ProductProfile()
         {
-            CreateMap<Product, ProductDto>()
-                .ForMember(d => d.ProductBrand, p => p.MapFrom(s => s.ProductBrand.Name))
-                .ForMember(d => d.ProductType, p => p.MapFrom(s => s.ProductType.Name));
-
-            CreateMap<ProductBrand, BrandDto>();
-
-            CreateMap<ProductType, TypeDto>();
+            CreateMap<Product, ProductDto>().ForMember(d => d.ProductBrand,
+            p => p.MapFrom(s => s.ProductBrand.Name)).ForMember(d => d.ProductType,
+            p => p.MapFrom(s => s.ProductType.Name)).ForMember(d => d.description,
+            p => p.MapFrom(s => s.Description));
         }
     }
 }

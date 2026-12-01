@@ -1,17 +1,17 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace E_Commerce._ِApplication
+﻿using E_Commerce.Application.Services;
+using E_Commerce.Application.Contracts;
+using Microsoft.Extensions.DependencyInjection;
+using E_Commerce.Application;
+namespace E_Commerce.Application
 {
     public static class ApplicationServicesRegistration
     {
-        public static IServiceCollection AddApplicationServices(this IServiceCollection services)
+        public static IServiceCollection AddApplicationServices(
+            this IServiceCollection services)
         {
             services.AddAutoMapper(typeof(ApplicationServicesRegistration).Assembly);
+
+            services.AddScoped<IProductService, ProductService>();
 
             return services;
         }
