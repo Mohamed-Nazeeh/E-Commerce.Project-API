@@ -28,5 +28,18 @@ namespace E_Commerce.API.Controller
             return ToActionResult(product);
         }
         #endregion
+
+        #region Get All Brands
+        [HttpGet ("brands")]
+        public async Task<ActionResult<IReadOnlyList<BrandDto>>> GetAllBrands(CancellationToken ct)
+            => ToActionResult(await productservice.GetAllBrandsAsync(ct));
+        #endregion
+
+        #region Get All Types
+        [HttpGet ("types")]
+        public async Task<ActionResult<IReadOnlyList<TypeDto>>> GetAllTypes(CancellationToken ct)
+            => ToActionResult(await productservice.GetAllTypesAsync(ct));
+        #endregion
+
     }
 }
