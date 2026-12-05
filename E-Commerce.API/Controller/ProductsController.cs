@@ -1,4 +1,5 @@
-﻿using E_Commerce._ِApplication.DTOS.Products;
+﻿using E_Commerce._ِApplication.Common;
+using E_Commerce._ِApplication.DTOS.Products;
 using E_Commerce.Application.Contracts;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -10,9 +11,9 @@ namespace E_Commerce.API.Controller
         #region Get All Products
         [HttpGet]
         [ProducesResponseType(typeof(ProductDto), StatusCodes.Status200OK)]
-        public async Task<ActionResult<IReadOnlyList<ProductDto>>> GetAllProducts(CancellationToken ct)
+        public async Task<ActionResult<IReadOnlyList<ProductDto>>> GetAllProducts([FromQuery]ProductQueryParams queryParams, CancellationToken ct)
         {
-            var products = await productservice.GetAllProductsAsync(ct);
+            var products = await productservice.GetAllProductsAsync(queryParams, ct);
             return ToActionResult(products);
         }
 

@@ -1,44 +1,31 @@
 ﻿    using AutoMapper;
 using E_Commerce._ِApplication.Common;
 using E_Commerce._ِApplication.DTOS.Products;
+using E_Commerce._ِApplication.Specifications;
 using E_Commerce.Application.Contracts;
 using E_Commerce.Domain.Contracts;
 using E_Commerce.Domain.Entities.Products;
 
 namespace E_Commerce.Application.Services
 {
-    public class ProductService(
-        IUnitOfWork unitOfWork,
-        IMapper mapper) : IProductService
+    public class ProductService(IUnitOfWork unitOfWork,IMapper mapper) : IProductService
     {
-        public async Task<Result<IReadOnlyList<ProductDto>>>
-            GetAllProductsAsync(CancellationToken ct = default)
+        public async Task<Result<IReadOnlyList<ProductDto>>>GetAllProductsAsync(ProductQueryParams queryParams, CancellationToken ct = default)
         {
-            var products = await unitOfWork
-                .GetRepository<Product, int>()
-                .GetAllAsync(ct,
-                    p => p.ProductBrand,
-                    p => p.ProductType);
-
+            var Spec = new ProductWithBrandAndTypeSpecifications(queryParams);
+            var products = await unitOfWork.GetRepository<Product, int>().GetAllAsync(Spec, ct,p => p.ProductBrand,p => p.ProductType);
             var data = mapper.Map<IReadOnlyList<ProductDto>>(products);
-
             return Result<IReadOnlyList<ProductDto>>.Ok(data);
         }
 
-        public async Task<Result<ProductDto>> GetProductAsync(
-            int id,
-            CancellationToken ct = default)
+        public async Task<Result<ProductDto>> GetProductAsync(int id,CancellationToken ct = default)
         {
-            var product = await unitOfWork
-                .GetRepository<Product, int>()
-                .GetByIdAsync(id, ct,
-                    p => p.ProductBrand,
-                    p => p.ProductType);
+            var Spec = new ProductWithBrandAndTypeSpecifications(id);
+            var product = await unitOfWork.GetRepository<Product, int>() .GetByIdAsync(Spec, ct,p => p.ProductBrand,p => p.ProductType);
 
             if (product is null)
             {
-                return Result<ProductDto>.Fail(
-                    Error.NotFound("Product.NotFound",$"Product with ID {id} was not found."));
+                return Result<ProductDto>.Fail(Error.NotFound("Product.NotFound",$"Product with ID {id} was not found."));
             }
 
             var data = mapper.Map<ProductDto>(product);
