@@ -17,6 +17,28 @@ namespace E_Commerce._ِApplication.Specifications
         {
             AddInclude(P => P.ProductBrand);
             AddInclude(P => P.ProductType);
+            switch (queryParams.Sort)
+            {
+                case ProductSort.NameAsc:
+                    AddOrderBy(P => P.Name);
+                    break;
+
+                case ProductSort.NameDesc:
+                    AddOrderBy(P => P.Name);
+                    break;
+
+                case ProductSort.PriceAsc:
+                    AddOrderBy(P => P.Price);
+                    break;
+
+                case ProductSort.PriceDesc:
+                    AddOrderDescBy(P => P.Price);
+                    break;
+
+                default:
+                    AddOrderBy(P => P.Id);
+                    break;
+            }
         }
         public ProductWithBrandAndTypeSpecifications(int id) : base(x => x.Id == id)
         {

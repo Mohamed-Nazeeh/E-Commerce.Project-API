@@ -23,6 +23,14 @@ namespace E_Commerce._ِApplication.Specifications
             {
                 query = Spec.IncludeExpressions.Aggregate(query,(current, NextExp) => current.Include(NextExp));
             }
+            if (Spec.OrderBy != null)
+            {
+                query = query.OrderBy(Spec.OrderBy);
+            }
+            else if (Spec.OrderByDescending != null)
+            {
+                query = query.OrderByDescending(Spec.OrderByDescending);
+            }
             return query;
         }
     }

@@ -14,6 +14,18 @@ namespace E_Commerce._ِApplication.Specifications
         public ICollection<Expression<Func<TEntity, object>>> IncludeExpressions { get; } = [];
 
         public Expression<Func<TEntity, bool>> Criteria { get; private set; }
+        public Expression<Func<TEntity, object>> OrderBy { get;  set; }
+        protected void AddOrderBy(Expression<Func<TEntity, object>> orderbyExpression)
+        {
+            OrderBy = orderbyExpression;
+        }
+        public Expression<Func<TEntity, object>> OrderByDescending { get; set; }
+
+        protected void AddOrderDescBy(Expression<Func<TEntity, object>> orderbyDescExpression)
+        {
+            OrderByDescending = orderbyDescExpression;
+        }
+
         protected BaseSpecifications(Expression<Func<TEntity, bool>> criteria)
         {
             Criteria = criteria;
