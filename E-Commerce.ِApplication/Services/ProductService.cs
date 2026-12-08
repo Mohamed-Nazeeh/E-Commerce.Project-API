@@ -1,4 +1,4 @@
-﻿    using AutoMapper;
+﻿using AutoMapper;
 using E_Commerce._ِApplication.Common;
 using E_Commerce._ِApplication.DTOS.Products;
 using E_Commerce._ِApplication.Specifications;
@@ -10,12 +10,24 @@ namespace E_Commerce.Application.Services
 {
     public class ProductService(IUnitOfWork unitOfWork,IMapper mapper) : IProductService
     {
-        public async Task<Result<IReadOnlyList<ProductDto>>>GetAllProductsAsync(ProductQueryParams queryParams, CancellationToken ct = default)
+        public async Task<Result<PaginatedResult<ProductDto>>> GetAllProductsAsync(ProductQueryParams queryParams, CancellationToken ct = default)
         {
             var Spec = new ProductWithBrandAndTypeSpecifications(queryParams);
             var products = await unitOfWork.GetRepository<Product, int>().GetAllAsync(Spec, ct,p => p.ProductBrand,p => p.ProductType);
             var data = mapper.Map<IReadOnlyList<ProductDto>>(products);
-            return Result<IReadOnlyList<ProductDto>>.Ok(data);
+            var countSpec = new ProductCountSpecifications(queryParams);
+
+            var countOfAllProducts = await unitOfWork
+                .GetRepository<Product, int>()
+                .CountAsync(countSpec);
+
+            var result = new PaginatedResult<ProductDto>(
+                queryParams.PageIndex,
+                queryParams.PageSize,
+                countOfAllProducts,
+                data);
+
+            return Result<PaginatedResult<ProductDto>>.Ok(result);
         }
 
         public async Task<Result<ProductDto>> GetProductAsync(int id,CancellationToken ct = default)

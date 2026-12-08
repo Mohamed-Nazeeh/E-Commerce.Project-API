@@ -1,0 +1,20 @@
+﻿using E_Commerce._ِApplication.Common;
+using E_Commerce.Domain.Entities.Products;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace E_Commerce._ِApplication.Specifications
+{
+    internal class ProductCountSpecifications : BaseSpecifications<Product, int>
+    {
+        public ProductCountSpecifications(ProductQueryParams queryParams) : base
+            (P => (!queryParams.BrandId.HasValue || P.BrandId == queryParams.BrandId.Value) &&
+                  (!queryParams.TypeId.HasValue || P.TypeId == queryParams.TypeId.Value) &&
+                  (string.IsNullOrEmpty(queryParams.SearchValue) || P.Name.ToLower().Contains(queryParams.SearchValue)))
+        {
+        }
+    }
+}

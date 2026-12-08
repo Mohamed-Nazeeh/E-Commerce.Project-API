@@ -11,7 +11,7 @@ namespace E_Commerce.API.Controller
         #region Get All Products
         [HttpGet]
         [ProducesResponseType(typeof(ProductDto), StatusCodes.Status200OK)]
-        public async Task<ActionResult<IReadOnlyList<ProductDto>>> GetAllProducts([FromQuery]ProductQueryParams queryParams, CancellationToken ct)
+        public async Task<ActionResult<PaginatedResult<ProductDto>>> GetAllProducts([FromQuery]ProductQueryParams queryParams, CancellationToken ct)
         {
             var products = await productservice.GetAllProductsAsync(queryParams, ct);
             return ToActionResult(products);
