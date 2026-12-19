@@ -8,6 +8,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
 
 namespace E_Commerce.Infrastructure.Identity.Services
 {
@@ -51,6 +52,9 @@ namespace E_Commerce.Infrastructure.Identity.Services
             return Result<IdentityUserResult>.Ok(new IdentityUserResult(user.Id, user.Email, user.UserName, user.DisplayName));
         }
 
+        public async Task<Result<bool>> EmailExistsAsync(string email, CancellationToken ct = default)
+            => await _userManager.FindByEmailAsync(email) is not null;
+
         public async Task<Result<IdentityUserResult>> FindByEmailAsync(string email, CancellationToken ct = default)
         {
             var user = await _userManager.FindByEmailAsync(email);
@@ -62,6 +66,70 @@ namespace E_Commerce.Infrastructure.Identity.Services
             {
                 return new IdentityUserResult(user.Id, user.Email, user.UserName, user.DisplayName);
             }
+        }
+
+        public async Task<Result<AddressDto>> GetAddressByEmailAsync(string email, CancellationToken ct = default)
+        {
+            var user = await _userManager.Users.Include(u => u.Address)
+                 .FirstOrDefaultAsync(u => u.Email == email, ct);
+            if (user is null) return Result<AddressDto>
+                .Fail(Error.NotFound($"User, {email} Not Found"));
+            if (user?.Address == null) return Result<AddressDto>.Fail(Error.NotFound("Address Not Found"));
+            return new AddressDto
+            {
+                FirstName = user.Address.FirstName,
+                LastName = user.Address.LastName,
+                City = user.Address.City,
+                Street = user.Address.Street,
+                Country = user.Address.Country
+            };
+        }
+
+        public async Task<Result<IReadOnlyList<string>>> GetRolesAsync(string email, CancellationToken ct = default)
+        {
+            var user = await _userManager.FindByEmailAsync(email);
+
+            if (user is null)
+                return Result<IReadOnlyList<string>>
+                    .Fail(Error.NotFound($"User, {email} Not Found"));
+            var roles = await _userManager.GetRolesAsync(user);
+            return roles.ToList();
+        }
+
+        public async Task<Result<AddressDto>> UpdateAddressAsync(string email,AddressDto addressDto, CancellationToken ct = default)
+        {
+            var user = await _userManager.Users.Include(u => u.Address)
+                .FirstOrDefaultAsync(u => u.Email == email, ct);
+
+            if (user is null) return Result<AddressDto>
+                .Fail(Error.NotFound($"User, {email} Not Found"));
+
+            if (user.Address is null)
+            {
+                user.Address = new Address
+                {
+                    FirstName = addressDto.FirstName,
+                    LastName = addressDto.LastName,
+                    City = addressDto.City,
+                    Street = addressDto.Street,
+                    Country = addressDto.Country
+                };
+            }
+            else
+            {
+                user.Address.FirstName = addressDto.FirstName;
+                user.Address.LastName = addressDto.LastName;
+                user.Address.City = addressDto.City;
+                user.Address.Country = addressDto.Country;
+                user.Address.Street = addressDto.Street;
+            }
+
+            var result = await _userManager.UpdateAsync(user);
+
+            if (!result.Succeeded)
+                return Result<AddressDto>.Fail(Error.Failure("Failure", string.Join(";", result.Errors
+                    .Select(e => e.Description))));
+            return addressDto;
         }
     }
 }
