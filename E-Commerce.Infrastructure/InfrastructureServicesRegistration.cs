@@ -59,6 +59,10 @@ namespace E_Commerce.Infrastructure
             services.AddScoped<ITokenService, TokenService>();
 
             #region Token
+            // 1. Bind and register JWTSettings into the DI container so IOptions<JWTSettings> works!
+            services.Configure<JWTSettings>(configuration.GetSection("JWT"));
+
+            // 2. Fetch it manually just for the AddJwtBearer setup below
             var jwtSettings = configuration.GetSection("JWT").Get<JWTSettings>()
                 ?? throw new InvalidOperationException("JWT Settings Is Not Configured");
 
