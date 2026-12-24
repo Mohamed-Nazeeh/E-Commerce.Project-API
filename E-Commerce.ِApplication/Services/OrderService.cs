@@ -28,6 +28,10 @@ namespace E_Commerce._ِApplication.Services
 
             var orderRepo = unitOfWork.GetRepository<Order, int>();
             var productRepo = unitOfWork.GetRepository<Product, int>();
+            var existingOrder = await orderRepo.GetByIdAsync(new PaymentIntentSpec(basket.PaymentIntentId),ct);
+            if (existingOrder is not null) orderRepo.Remove(existingOrder);
+            
+
             var productIds = basket.Items.Select(i => i.Id).ToHashSet();
             var products = (await productRepo.GetAllAsync(new ProductWithIdsSpecifications(productIds), ct)).ToDictionary(x => x.Id);
             var orderItems = new List<OrderItem>(basket.Items.Count);

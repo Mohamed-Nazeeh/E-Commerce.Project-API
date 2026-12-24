@@ -4,6 +4,7 @@ using E_Commerce.Infrastructure.Data;
 using E_Commerce.Infrastructure.Identity.Data;
 using E_Commerce.Infrastructure.Identity.Entities;
 using E_Commerce.Infrastructure.Identity.Services;
+using E_Commerce.Infrastructure.Payments;
 using E_Commerce.Infrastructure.Repositories;
 using E_Commerce.Infrastructure.Seeding;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -93,8 +94,8 @@ namespace E_Commerce.Infrastructure
             });
             #endregion
 
-
             #endregion
+            services.AddSingleton<IPaymentGateway, StripePaymentGetway>();
             return services;
         }
     }

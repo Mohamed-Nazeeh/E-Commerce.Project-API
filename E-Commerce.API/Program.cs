@@ -1,4 +1,5 @@
 using E_Commerce._ِApplication;
+using E_Commerce._ِApplication.Common;
 using E_Commerce.API.Extentions;
 using E_Commerce.Application;
 using E_Commerce.Infrastructure;
@@ -14,6 +15,7 @@ builder.Services.AddApplicationServices();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
+builder.Services.Configure<PaymentGatewaySettings>(builder.Configuration.GetSection("Stripe"));
 var app = builder.Build();
 await app.SeedDataBaseAsync();
 
